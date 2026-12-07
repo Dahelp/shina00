@@ -1,7 +1,11 @@
 # shina00.ru
 
-Push to `main` publishes tracked files from `shina00.ru/` to `/www/shina00.ru/` via FTP. Local commits must be pushed to GitHub to publish. Manual deployment is available under Actions → Deploy production → Run workflow.
+Commit and push to main to publish changed website files. A local commit alone does not publish. GitHub Actions uploads added or modified files under shina00.ru/. Remote deletions are never automatic.
 
-Required repository secrets: `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_SERVER` (the server can alternatively be a repository variable).
+The initial source import uses [skip deploy]: this local snapshot predates production. This marker skips deployment for any repository-only change. Manual Actions -> Deploy production -> Run workflow uploads ALL tracked website files; use it only when a full upload is intended.
 
-Only the modified header is tracked initially. The rest of the website remains on the server. Add other reviewed website files explicitly with `git add -f path` when they need version control and deployment. Never commit database credentials, `config.php`, `setting.php`, uploads, or exports. Deployment does not delete remote files. Each uploaded file is renamed into place after transfer.
+The FTP account opens /www/shina00.ru/ as /. Deployment verifies the existing header identifies Shina00. Required repository secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
+
+.gitignore excludes server configuration, legacy FTP import and AJAX test scripts containing hardcoded passwords, userfiles/, CSV import folders, generated XML feeds and sitemap, caches, temporary files, logs, database dumps and private keys. Existing copies stay on the server. Never force-add these files.
+
+Templates, CSS, JavaScript, bundled libraries, static design assets, application and administration code are tracked. Before adding an excluded legacy script, move its credentials to server configuration and review it.

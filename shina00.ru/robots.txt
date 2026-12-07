@@ -1,0 +1,18 @@
+User-agent: *
+Disallow: /admin
+Disallow: /controller
+Disallow: /fancybox
+Disallow: /functions
+Disallow: /model
+Disallow: /xls
+Disallow: /cart*
+Disallow: /search*
+Disallow: /*?order=
+Disallow: /*?route=
+Disallow: /remote
+Disallow: /*?page=*
+Clean-param: etext
+Clean-param: order
+Clean-param: page
+
+Sitemap: https://shina00.ru/sitemap.xml

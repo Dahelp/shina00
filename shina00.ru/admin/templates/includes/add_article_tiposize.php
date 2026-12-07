@@ -1,0 +1,1 @@
+<div class="cont_td_1">Связанные товары:</div><div class="cont_td_2"><input class="form-control" type="text" name="tiposize" placeholder="Введите значения атрибута товара, например: размер шины" value="<?=$_SESSION['add_article']['tiposize']?>" /></div>

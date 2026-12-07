@@ -1,0 +1,8 @@
+.sprite-left{ background-position: 0 0; width: 9px; height: 1px; } 
+.sprite-right{ background-position: 0 -6px; width: 9px; height: 1px; } 
+.sprite-supper_left{ background-position: 0 -12px; width: 9px; height: 25px; } 
+.sprite-supper_right{ background-position: 0 -42px; width: 9px; height: 25px; } 
+.sprite-upper_left{ background-position: 0 -72px; width: 9px; height: 25px; } 
+.sprite-upper_left_top{ background-position: 0 -102px; width: 9px; height: 2000px; } 
+.sprite-upper_right{ background-position: -14px 0; width: 9px; height: 25px; } 
+.sprite-upper_right_top{ background-position: -14px -30px; width: 9px; height: 2000px; } 

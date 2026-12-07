@@ -14,15 +14,27 @@ def main():
     root = os.environ['FTP_PATH']
     if root != '/':
         raise SystemExit('Unexpected deployment directory')
-    files = subprocess.check_output(
-        ['git', 'ls-files', '-z', '--', 'shina00.ru/']
-    ).decode().split('\0')
+    before = os.environ.get('DEPLOY_BEFORE', '')
+    if os.environ.get('DEPLOY_EVENT') == 'push':
+        if not before or set(before) == {'0'}:
+            raise SystemExit('Initial import must use [skip deploy]')
+        command = ['git', 'diff', '--name-only', '--diff-filter=ACMRT', '-z',
+                   before, 'HEAD', '--', 'shina00.ru/']
+    else:
+        command = ['git', 'ls-files', '-z', '--', 'shina00.ru/']
+    files = subprocess.check_output(command).decode().split('\0')
     files = [p for p in files if p]
     if not files:
-        raise SystemExit('No tracked website files')
+        print('No changed website files; nothing to deploy')
+        return
     for name in files:
         rel = PurePosixPath(name).relative_to('shina00.ru')
-        if rel.name in ('config.php', 'setting.php', '.env') or '..' in rel.parts:
+        protected = ('userfiles', 'admin/xls', 'remote/xls')
+        if (str(rel) in ('config.php', 'setting.php', 'views/bypshop/ajax/config.php')
+                or rel.name == '.env' or '..' in rel.parts
+                or any(str(rel) == p or str(rel).startswith(p + '/') for p in protected)
+                or str(rel) in ('remote/refresh.php', 'remote/kamery.php', 'remote/filtry.php')
+                or (str(rel).startswith('views/bypshop/ajax/json_test') and rel.suffix == '.php')):
             raise SystemExit('Protected configuration file: ' + name)
         if Path(name).is_symlink():
             raise SystemExit('Symlinks cannot be deployed')

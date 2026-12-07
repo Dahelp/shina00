@@ -10,14 +10,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: ${{ !contains(github.event.head_commit.message, '[skip deploy]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Upload tracked website files
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER || vars.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_PATH: /
+          DEPLOY_BEFORE: ${{ github.event.before }}
+          DEPLOY_EVENT: ${{ github.event_name }}
         run: python3 .github/scripts/deploy.py

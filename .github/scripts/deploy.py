@@ -28,7 +28,13 @@ def main():
     with ftplib.FTP(timeout=60) as ftp:
         ftp.connect(os.environ['FTP_SERVER'], 21)
         ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
-        ftp.cwd(root)
+        try:
+            ftp.cwd(root)
+        except ftplib.error_perm:
+            print('Login directory: ' + ftp.pwd())
+            ftp.cwd('/')
+            print('FTP root entries: ' + ', '.join(ftp.nlst()))
+            raise SystemExit('Configured website directory unavailable; no files uploaded')
         for name in files:
             rel = PurePosixPath(name).relative_to('shina00.ru')
             ftp.cwd(root)
@@ -47,3 +53,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

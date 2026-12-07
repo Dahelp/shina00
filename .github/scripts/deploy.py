@@ -1,5 +1,6 @@
 """Upload tracked website files only. Never delete remote files."""
 import ftplib
+import io
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
@@ -11,7 +12,7 @@ def main():
         if not os.environ.get(name):
             raise SystemExit('Missing GitHub secret or variable: ' + name)
     root = os.environ['FTP_PATH']
-    if root != '/www/shina00.ru/':
+    if root != '/':
         raise SystemExit('Unexpected deployment directory')
     files = subprocess.check_output(
         ['git', 'ls-files', '-z', '--', 'shina00.ru/']
@@ -28,6 +29,13 @@ def main():
     with ftplib.FTP(timeout=60) as ftp:
         ftp.connect(os.environ['FTP_SERVER'], 21)
         ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
+        # This FTP account is jailed directly to /www/shina00.ru/.
+        ftp.cwd(root)
+        header = io.BytesIO()
+        ftp.retrbinary('RETR views/bypshop/includes/shapka.inc.php', header.write)
+        existing = header.getvalue()
+        if b'shina00@yandex.ru' not in existing or b'Shina00' not in existing:
+            raise SystemExit('Remote header does not identify shina00; no files uploaded')
         try:
             ftp.cwd(root)
         except ftplib.error_perm:
@@ -53,4 +61,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
